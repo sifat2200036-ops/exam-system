@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>শাহজাদির অগ্নি পরীক্ষা</title><style>
+:root{--bg:#faf6f1;--card:#fff;--tx:#1d1a18;--mut:#6b625b;--ac:#7a1f1f;--bd:#e3d9d0;--ok:#1f7a3a;--okb:#e3f4e8;--no:#b3261e;--nob:#fbe6e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171413;--card:#221e1c;--tx:#f1ebe6;--mut:#a89e96;--ac:#e07a6f;--bd:#3a332f;--ok:#6fd28c;--okb:#17301f;--no:#ff8a80;--nob:#3a1b19}}
+*{box-sizing:border-box}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.6}
+.w{max-width:720px;margin:0 auto;padding:16px}
+h1{color:var(--ac);font-size:1.9rem;margin:.3em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:0;padding:12px 22px;background:var(--ac);color:#fff;font-weight:600}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-weight:600}
+#bar b{color:var(--ac);font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.opt{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:1px solid var(--bd);margin:6px 0;padding:10px 12px;font-weight:400}
+.opt.sel{border-color:var(--ac);background:var(--nob);outline:2px solid var(--ac)}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.qn{color:var(--mut);font-size:.85rem}.hide{display:none}
+.big{font-size:3rem;font-weight:700;color:var(--ac);margin:0}
+.badge{font-size:.85rem;margin-top:6px}
+input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:10px}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}</style></head><body><div class="w"><h1>ফলাফল — অ্যাডমিন</h1>
+<div id="lg" class="card"><input id="pw" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড"><button onclick="load()">দেখো</button><p id="er" style="color:var(--no)"></p></div>
+<div id="out" class="hide"><div class="card" style="overflow-x:auto"><div id="sm" style="margin-bottom:8px"></div><table id="tb"></table></div>
+<button onclick="dl()">CSV ডাউনলোড</button> <button class="g" onclick="load()">রিফ্রেশ</button></div></div>
+<script>
+const bn=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]),$=i=>document.getElementById(i);let pw="";
+async function load(){pw=$("pw").value||pw;const r=await fetch("/api/admin/results",{headers:{Authorization:"Bearer "+pw}});
+ if(!r.ok){$("er").textContent="পাসওয়ার্ড ভুল";return}
+ const d=(await r.json()).sort((a,b)=>(b.score??-1)-(a.score??-1));$("lg").classList.add("hide");$("out").classList.remove("hide");
+ const dn=d.filter(x=>x.status==="done");$("sm").textContent=`মোট ${bn(d.length)} জন, শেষ করেছে ${bn(dn.length)} জন`+(dn.length?`, গড় ${bn((dn.reduce((t,x)=>t+x.score,0)/dn.length).toFixed(1))}`:"");
+ const tb=$("tb");tb.textContent="";const h=tb.insertRow();["রোল","নাম","স্কোর","অবস্থা",""].forEach(x=>{const c=document.createElement("th");c.textContent=x;h.appendChild(c)});
+ d.forEach(x=>{const r=tb.insertRow();[x.roll,x.name,x.status==="done"?bn(x.score)+"/"+bn(x.total||30):"—",x.status==="done"?"শেষ":"চলছে"].forEach(v=>{r.insertCell().textContent=v});
+  const b=document.createElement("button");b.className="g";b.style.padding="4px 10px";b.textContent="রিসেট";b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="নিশ্চিত?";return}
+   await fetch("/api/admin/reset",{method:"POST",headers:{Authorization:"Bearer "+pw},body:JSON.stringify({roll:x.roll})});load()};r.insertCell().appendChild(b)})}
+async function dl(){const r=await fetch("/api/admin/results.csv",{headers:{Authorization:"Bearer "+pw}});const u=URL.createObjectURL(await r.blob());const a=document.createElement("a");a.href=u;a.download="results.csv";a.click()}
+</script></body></html>

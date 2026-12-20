@@ -38,7 +38,9 @@ http.createServer(async(req,res)=>{
   if(p==="/api/admin/results.csv"){res.writeHead(200,{"Content-Type":"text/csv; charset=utf-8","Content-Disposition":"attachment; filename=results.csv"});return res.end("\ufeff"+csv())}
   if(req.method==="POST"&&p==="/api/admin/reset"){const b=await body(req);delete db.attempts[norm(b.roll).toLowerCase()];save();return send(res,200,{ok:true})}}
  const f=p==="/admin"?"admin.html":p==="/"?"index.html":null;
- if(f){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});return res.end(fs.readFileSync(path.join(__dirname,"public",f)))}
+ if(f){const fp=[path.join(__dirname,"public",f),path.join(__dirname,f)].find(x=>fs.existsSync(x));
+  if(!fp)return send(res,500,{error:"ফাইল পাওয়া যায়নি: "+f+" (public ফোল্ডার আপলোড হয়েছে কি?)"});
+  res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});return res.end(fs.readFileSync(fp))}
  send(res,404,{error:"not found"})
- }catch(e){console.error(e);send(res,500,{error:"server error"})}
+ }catch(e){console.error(e);if(!res.headersSent)send(res,500,{error:"server error"});else res.end()}
 }).listen(PORT,()=>console.log("Exam server on http://localhost:"+PORT+"  (admin password: "+(process.env.ADMIN_PASSWORD?"set":"admin123 — change it!")+")"));
